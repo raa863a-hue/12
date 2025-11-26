@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>الهولوغرام التعليمي — مكتبة الفيديو</title>
+
+<style>
+:root{
+  /* متغيرات الوضع الفاتح */
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --accent:#0b74de;
+  --muted:#687082;
+  --glass: rgba(255,255,255,0.7);
+  --text:#0f1724; 
+  --radius:14px;
+  --shadow: 0 6px 18px rgba(20,30,60,0.08);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 16px; 
+}
+/* الوضع الداكن */
+.dark-mode{
+  --bg: #0c0c0c;
+  --card: #161616;
+  --muted: #b9b9b9;
+  --glass: rgba(0,0,0,0.5);
+  --text: #eaeaea;
+  --shadow: 0 6px 18px rgba(0,0,0,0.4); 
+}
+html,body{
+  height:100%;
+  margin:0;
+  background: linear-gradient(180deg,#eef3fb 0%, var(--bg) 100%);
+  color:var(--text); 
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+/* transitions */
+*{ transition: background-color .32s ease, color .32s ease, box-shadow .24s ease, border-color .24s ease, transform .18s ease; }
+
+.container{
+  max-width:1100px;
+  margin:36px auto;
+  padding:24px;
+  box-sizing:border-box;
+}
+header{
+  display:flex;
+  gap:16px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.brand{
+  display:flex;
+  gap:14px;
+  align-items:center;
+}
+.logo{
+  width:56px;
+  height:56px;
+  border-radius:12px;
+  background: linear-gradient(135deg, #1b9fff, #6ac0ff);
+  box-shadow: 0 6px 18px rgba(27,159,255,0.18);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:700;
+  font-size:20px;
+}
+h1{ margin:0; font-size:20px; line-height:1; }
+p.lead{ margin:0; color:var(--muted); font-size:13px; }
+
+/* Search box */
+.search-wrap{ display:flex; gap:12px; align-items:center; background:var(--card); padding:10px; border-radius:12px; box-shadow:var(--shadow); }
+.search-wrap input[type="search"]{ border:0; outline:0; width:420px; max-width:60vw; font-size:15px; padding:8px; background:transparent; color:var(--text); }
+.search-meta{ display:flex; gap:8px; align-items:center; color:var(--muted); font-size:13px; }
+.btn{ background:var(--accent); color:white; border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600; box-shadow: 0 6px 18px rgba(11,116,222,0.18); }
+
+/* Grid */
+.grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-top:22px; }
+@media (max-width:980px){ .grid{ grid-template-columns: repeat(2,1fr); } }
+
+/* تعديلات الهاتف */
+@media (max-width:600px){ 
+    .grid{ grid-template-columns: 1fr; } 
+    header { flex-direction: column; align-items: flex-start; }
+    .search-wrap { width: 100%; }
+    .search-wrap input[type="search"]{ width: 100%; max-width: none; }
+    #themeToggle { top: 20px; right: 20px; }
+}
+
+/* Card Styling */
+.card{ 
+  background:var(--card); 
+  border-radius:var(--radius); 
+  box-shadow:var(--shadow); 
+  overflow:hidden; 
+  display:flex; 
+  flex-direction:column; 
+  min-height:280px; 
+  transition: transform .18s ease, box-shadow .18s ease, border-color .12s ease; 
+  cursor:pointer; 
+  outline:0; 
+  border:2px solid transparent;
+  /* Fix for image bleeding over borders */
+  transform: translate3d(0,0,0);
+  backface-visibility: hidden;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 12px 25px rgba(11,116,222,0.15);
+  border-color:var(--accent);
+}
+
+/* Active State (Merged for consistency) */
+.card.active{
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 20px rgba(11,116,222,0.25), 0 10px 30px rgba(11,116,222,0.15);
+  transform: translateY(-8px) scale(1.02);
+  background: rgba(11,116,222,0.05);
+}
+.card:focus{ border-color: rgba(11,116,222,0.24); box-shadow: 0 18px 40px rgba(11,116,222,0.10); }
+
+.thumb{ position:relative; padding-top:56.25%; background:#000; overflow: hidden; }
+.thumb img { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+.thumb iframe, .thumb video{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+.card-body{ padding:12px 14px 16px 14px; display:flex; flex-direction:column; gap:8px; }
+.title{ margin:0; font-size:15px; font-weight:700; line-height:1.2; }
+.desc{ margin:0; color:var(--muted); font-size:13px; flex:1; }
+.meta{ display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; }
+.tags{ display:flex; gap:6px; flex-wrap:wrap; }
+.tag{ font-size:12px; padding:6px 8px; border-radius:999px; background:linear-gradient(180deg, rgba(11,116,222,0.08), rgba(11,116,222,0.03)); color:var(--accent); border:1px solid rgba(11,116,222,0.06); }
+
+mark{ background: #fff3bf; color: #6a4b00; padding:0 4px; border-radius:6px; }
+.dark-mode mark{ background: #a37c00; color: #fff; }
+
+.empty{ text-align:center; color:var(--muted); padding:40px; border-radius:12px; background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent); grid-column:1 / -1; }
+footer{ margin-top:22px; color:var(--muted); font-size:13px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="brand">
+<div class="logo">HG</div>
+<div>
+<h1>الهولوغرام التعليمي</h1>
+<p class="lead">مكتبة فيديوهات تعليمية وشرح عملي لطريقة العرض والهاردوير.</p>
+</div>
+</div>
+<div class="search-wrap" role="search" aria-label="بحث في مكتبة الفيديو">
+<input id="search" type="search" placeholder="ابحث عن فيديو بعنوان، وصف أو وسم (مثال: تثبيت، دوران، إعداد)..." aria-label="بحث">
+<div class="search-meta">
+<span id="count">0 نتائج</span>
+<button class="btn" id="clearBtn">مسح</button>
+</div>
+</div>
+</header>
+<button id="themeToggle" style="position:fixed;top:12px;right:12px;padding:10px;border-radius:50%;cursor:pointer;background:var(--card);border:2px solid var(--muted);color:var(--text);z-index:100;">🌓</button>
+
+<main>
+<section id="grid" class="grid" aria-live="polite">
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="تركيب الجهاز" 
+     data-desc="شرح تفصيلي لطريقة تركيب الهولوغرام والعناصر الإلكترونية." 
+     data-tags="تركيب,هاردوير,بدء"
+     data-video-url="IMG_4804.MP4"> 
+  <div class="thumb">
+    <img alt="thumbnail" src="download.jpg">
+  </div>
+  <div class="card-body">
+    <h3 class="title">تركيب الجهاز</h3>
+    <p class="desc">شرح تفصيلي لطريقة تركيب الهولوغرام والعناصر الإلكترونية.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">تركيب</span><span class="tag">هاردوير</span></div>
+      <small class="muted">12:34</small>
+    
+    </div>
+  </div>
+</div>
+
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="إعداد البرنامج" 
+     data-desc="تهيئة السوفتوير وربط القوالب لعرض ثلاثي الأبعاد." 
+     data-tags="سوفتوير,اعداد,قوالب"
+     data-video-url="IMG_4804.MP4">
+  <div class="thumb">
+    <img alt="thumbnail" src="download.jpg">
+  </div>
+  <div class="card-body">
+    <h3 class="title">إعداد البرنامج</h3>
+    <p class="desc">تهيئة السوفتوير وربط القوالب لعرض ثلاثي الأبعاد.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">سوفتوير</span><span class="tag">قوالب</span></div>
+      <small class="muted">08:45</small>
+    </div>
+  </div>
+</div>
+
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="تدوير الجسم" 
+     data-desc="توضيح حركة الدوران وكيفية مزامنة العرض مع المستشعرات." 
+     data-tags="حركة,دوران,مزامنة"
+     data-video-url="شا.MP4">
+    
+  <div class="thumb">
+    <img alt="thumbnail" src="download.jpg">
+   
+  </div>
+  <div class="card-body">
+    <h3 class="title">تدوير الجسم</h3>
+    <p class="desc">توضيح حركة الدوران وكيفية مزامنة العرض مع المستشعرات.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">دوران</span><span class="tag">مزامنة</span></div>
+      <small class="muted">05:22</small>
+    </div>
+  </div>
+</div>
+
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="تثبيت العدسات" 
+     data-desc="أنواع العدسات وكيفية تثبيتها للحصول على أفضل صورة." 
+     data-tags="عدسات,تثبيت,صورة" 
+     data-video-url="شا.MP4">
+  <div class="thumb"><img alt="thumbnail" src="download.jpg"></div>
+  <div class="card-body">
+    <h3 class="title">تثبيت العدسات</h3>
+    <p class="desc">أنواع العدسات وكيفية تثبيتها للحصول على أفضل صورة.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">عدسات</span><span class="tag">صورة</span></div>
+      <small class="muted">04:10</small>
+    </div>
+  </div>
+</div>
+
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="صيانة دورية" 
+     data-desc="خطوات الصيانة الدورية وإطالة عمر الجهاز." 
+     data-tags="صيانة,عمر,تبديل" 
+     data-video-url="IMG_4804.MP4">
+  <div class="thumb"><img alt="thumbnail" src="download.jpg"></div>
+  <div class="card-body">
+    <h3 class="title">صيانة دورية</h3>
+    <p class="desc">خطوات الصيانة الدورية وإطالة عمر الجهاز.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">صيانة</span></div>
+      <small class="muted">06:50</small>
+    </div>
+  </div>
+</div>
+
+<div class="card" tabindex="0" role="button" aria-pressed="false" 
+     data-title="أمثلة تطبيقية" 
+     data-desc="عرض مشاريع صغيرة استخدمت فيها تقنية الهولوغرام." 
+     data-tags="أمثلة,مشاريع,تعليم" 
+     data-video-url="شا.MP4">
+  <div class="thumb"><img alt="thumbnail" src="download.jpg"></div>
+  <div class="card-body">
+    <h3 class="title">أمثلة تطبيقية</h3>
+    <p class="desc">عرض مشاريع صغيرة استخدمت فيها تقنية الهولوغرام.</p>
+    <div class="meta">
+      <div class="tags"><span class="tag">مشاريع</span><span class="tag">تعليم</span></div>
+      <small class="muted">14:05</small>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<div id="empty" class="empty" style="display:none;">
+لم نَجِد فيديو يطابق بحثك — جرّب كلمات أخرى.
+</div>
+</main>
+
+<footer>
+جميع الحقوق محفوظة — الهولوغرام التعليمي · نسخة تجريبية
+</footer>
+</div>
+
+<script>
+const searchInput = document.getElementById('search');
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const emptyEl = document.getElementById('empty');
+const clearBtn = document.getElementById('clearBtn');
+const htmlEl = document.documentElement; 
+
+function normalize(s){ return (s||'').toLowerCase(); }
+function qtrimSafe(q){ try { return q.trim(); } catch(e){ return q; } }
+function highlight(text, query){ if(!query) return text; const q = query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); return text.replace(new RegExp(q,'ig'), m=>`<mark>${m}</mark>`); }
+
+function getCards(){ return Array.from(grid.querySelectorAll('.card')); }
+
+// search function
+function search(q){
+  const qnorm = normalize(qtrimSafe(q));
+  let matches = 0;
+  const cards = getCards();
+
+  cards.forEach(card=>{
+    const title = card.dataset.title || '';
+    const desc = card.dataset.desc || '';
+    const tags = card.dataset.tags || '';
+    const hay = `${title} ${desc} ${tags}`.toLowerCase();
+
+    if(!qnorm || hay.includes(qnorm)){
+      matches++;
+      card.style.display = '';
+      const titleEl = card.querySelector('.title');
+      const descEl  = card.querySelector('.desc');
+      titleEl.innerHTML = highlight(title, qtrimSafe(q));
+      descEl.innerHTML  = highlight(desc, qtrimSafe(q));
+    } else {
+      card.style.display = 'none';
+    }
+  });
+
+  countEl.textContent = `${matches} نتيجة`;
+  emptyEl.style.display = matches ? 'none' : 'block';
+}
+
+// toggle function
+function toggleActive(card){
+  const videoUrl = card.dataset.videoUrl;
+  const thumbEl = card.querySelector('.thumb');
+  const isActive = card.classList.contains('active'); 
+
+  // Deactivate others
+  if (!isActive) {
+    getCards().forEach(c => {
+        if (c !== card && c.classList.contains('active')) {
+            c.classList.remove('active');
+            c.setAttribute('aria-pressed', 'false');
+            // Restore thumbnail based on video URL type (matching original logic)
+            const thumbName = c.dataset.videoUrl.includes('IMG_4804.MP4') ? 'thumb-4804.jpg' : 'thumb-sha.jpg';
+            c.querySelector('.thumb').innerHTML = `<img alt="thumbnail" src="${thumbName}" style="width:100%;height:100%;object-fit:cover;">`;
+        }
+    });
+  }
+
+  // Toggle current
+  card.classList.toggle('active');
+  const newIsActive = card.classList.contains('active');
+  card.setAttribute('aria-pressed', newIsActive ? 'true' : 'false');
+  
+  if (videoUrl) {
+    if (newIsActive) {
+      const isExternalEmbed = videoUrl.includes('youtube.com') || videoUrl.includes('vimeo.com');
+      if (isExternalEmbed) {
+        const iframe = document.createElement('iframe');
+        iframe.src = videoUrl;
+        iframe.setAttribute('allow', 'autoplay; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', '');
+        thumbEl.innerHTML = '';
+        thumbEl.appendChild(iframe);
+      } else {
+        const video = document.createElement('video');
+        video.src = videoUrl;
+        video.setAttribute('controls', ''); 
+        video.setAttribute('autoplay', ''); 
+        thumbEl.innerHTML = '';
+        thumbEl.appendChild(video);
+      }
+    } else {
+      // Restore local thumbnail
+      const thumbName = videoUrl.includes('IMG_4804.MP4') ? 'thumb-4804.jpg' : 'thumb-sha.jpg';
+      thumbEl.innerHTML = `<img alt="thumbnail" src="${thumbName}" style="width:100%;height:100%;object-fit:cover;">`;
+    }
+  }
+}
+
+// attach handlers
+function attachCardHandlers(){
+  const cards = getCards();
+  cards.forEach(card=>{
+    if(card._hasHandlers) return;
+    card._hasHandlers = true;
+    card.addEventListener('click', () => toggleActive(card));
+    card.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggleActive(card);
+      }
+    });
+  });
+}
+
+// wire events
+searchInput.addEventListener('input', e => search(e.target.value));
+clearBtn.addEventListener('click', () => { searchInput.value=''; search(''); searchInput.focus(); });
+
+// init
+attachCardHandlers();
+search('');
+
+// Theme Toggle
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(isDark){
+  if(isDark){
+    htmlEl.classList.add('dark-mode');
+    themeToggle.textContent = '🌙';
+    localStorage.setItem('hg-theme','dark');
+    document.body.style.background = 'linear-gradient(180deg, #000 0%, var(--bg) 100%)';
+  } else {
+    htmlEl.classList.remove('dark-mode');
+    themeToggle.textContent = '☀️';
+    localStorage.setItem('hg-theme','light');
+    document.body.style.background = 'linear-gradient(180deg, #eef3fb 0%, var(--bg) 100%)';
+  }
+}
+(function(){
+  const saved = localStorage.getItem('hg-theme');
+  applyTheme(saved === 'dark');
+})();
+themeToggle.addEventListener('click',()=>{
+  const isCurrentlyDark = htmlEl.classList.contains('dark-mode');
+  applyTheme(!isCurrentlyDark);
+});
+</script>
+</body>
+</html>
